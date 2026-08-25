@@ -1,0 +1,79 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+//! This is separated out into its own package so that we can avoid rebuilding
+//! dynarmic more often than necessary, and to improve build-time parallelism.
+
+#![allow(non_snake_case)]
+
+#[allow(non_camel_case_types)]
+pub type touchHLE_DynarmicWrapper = std::ffi::c_void;
+#[allow(non_camel_case_types)]
+pub type touchHLE_Mem = std::ffi::c_void;
+
+#[repr(C)]
+#[allow(non_camel_case_types)]
+#[derive(Debug)]
+pub struct touchHLE_DynarmicContext {
+    pub regs: [u32; 16],
+    pub extregs: [u32; 64],
+    pub cpsr: u32,
+    pub fpscr: u32,
+}
+
+impl Default for touchHLE_DynarmicContext {
+    fn default() -> Self {
+        Self { regs: [0; 16], extregs: [0; 64], cpsr: 0, fpscr: 0 }
+    }
+}
+
+impl touchHLE_DynarmicContext {
+    pub fn new() -> Self { Self::default() }
+}
+
+#[repr(C)]
+#[allow(non_camel_case_types)]
+#[derive(Debug)]
+pub struct touchHLE_DynarmicA64Context {
+    pub regs: [u64; 31],
+    pub vectors: [[u64; 2]; 32],
+    pub sp: u64,
+    pub pc: u64,
+    pub pstate: u32,
+    pub fpcr: u32,
+    pub fpsr: u32,
+}
+
+impl Default for touchHLE_DynarmicA64Context {
+    fn default() -> Self {
+        Self { regs: [0; 31], vectors: [[0; 2]; 32], sp: 0, pc: 0, pstate: 0, fpcr: 0, fpsr: 0 }
+    }
+}
+
+impl touchHLE_DynarmicA64Context {
+    pub fn new() -> Self { Self::default() }
+}
+
+type VAddr = u32;
+
+extern "C" {
+    pub fn touchHLE_DynarmicWrapper_new(dynamic_memory_access_ptr: *mut std::ffi::c_void, null_page_count: usize) -> *mut touchHLE_DynarmicWrapper;
+    pub fn touchHLE_DynarmicWrapper_delete(cpu: *mut touchHLE_DynarmicWrapper);
+    pub fn touchHLE_DynarmicWrapper_regs_const(cpu: *const touchHLE_DynarmicWrapper) -> *const u32;
+    pub fn touchHLE_DynarmicWrapper_regs_mut(cpu: *mut touchHLE_DynarmicWrapper) -> *mut u32;
+    pub fn touchHLE_DynarmicWrapper_cpsr(cpu: *const touchHLE_DynarmicWrapper) -> u32;
+    pub fn touchHLE_DynarmicWrapper_set_cpsr(cpu: *mut touchHLE_DynarmicWrapper, cpsr: u32);
+    pub fn touchHLE_DynarmicWrapper_swap_context(cpu: *mut touchHLE_DynarmicWrapper, context: *mut touchHLE_DynarmicContext);
+    pub fn touchHLE_DynarmicWrapper_invalidate_cache_range(cpu: *mut touchHLE_DynarmicWrapper, start: VAddr, size: u32);
+    pub fn touchHLE_DynarmicWrapper_run_or_step(cpu: *mut touchHLE_DynarmicWrapper, mem: *mut touchHLE_Mem, ticks: Option<&mut u64>) -> i32;
+    pub fn touchHLE_DynarmicA64Wrapper_new() -> *mut touchHLE_DynarmicWrapper;
+    pub fn touchHLE_DynarmicA64Wrapper_delete(cpu: *mut touchHLE_DynarmicWrapper);
+    pub fn touchHLE_DynarmicA64Wrapper_swap_context(cpu: *mut touchHLE_DynarmicWrapper, context: *mut touchHLE_DynarmicA64Context);
+    pub fn touchHLE_DynarmicA64Wrapper_load_context(cpu: *mut touchHLE_DynarmicWrapper, context: *const touchHLE_DynarmicA64Context);
+    pub fn touchHLE_DynarmicA64Wrapper_save_context(cpu: *mut touchHLE_DynarmicWrapper, context: *mut touchHLE_DynarmicA64Context);
+    pub fn touchHLE_DynarmicA64Wrapper_run_or_step(cpu: *mut touchHLE_DynarmicWrapper, mem: *mut touchHLE_Mem, ticks: Option<&mut u64>) -> i32;
+    pub fn touchHLE_DynarmicA64Wrapper_clear_halt(cpu: *mut touchHLE_DynarmicWrapper, reason: u32);
+    pub fn touchHLE_DynarmicA64Wrapper_set_trace(cpu: *mut touchHLE_DynarmicWrapper, enabled: bool);
+}
