@@ -4,8 +4,6 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-#![cfg(target_arch = "aarch64")]
-
 use std::ffi::c_void;
 
 #[repr(C)]
