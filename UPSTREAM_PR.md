@@ -1,14 +1,8 @@
-# Upstream PR preparation
+# Upstream PR handoff
 
-The upstream project is `RadekParek/RadekHLE`, whose default branch is `trunk`.
+This branch is prepared from `RadekParek/RadekHLE` for an upstream pull request.
 
-This repository is intentionally a standalone ARM64 work area because the upstream repository is not owned by this account. The `arm64-improvements` branch is ready to be compared against upstream once the complete source snapshot and verified build changes are available.
+Target repository: https://github.com/RadekParek/RadekHLE
+Target base branch: `trunk`
 
-Current verified scope:
-
-- Android ABI is restricted to `arm64-v8a`.
-- Android API level is set to 26.
-- The NDK C++ runtime is explicitly `c++_shared`.
-- A reproducible `cargo ndk` release-build command is provided.
-
-Before proposing upstream, the changes must be validated with the repository's own Rust/CMake build and Android CI, then submitted as a PR against `RadekParek/RadekHLE:trunk`.
+Before submitting upstream, copy the validated commits from `arm64-improvements` into a branch based on the latest `RadekParek/RadekHLE:trunk`. This repository is not a fork of the upstream repository, so GitHub cannot create an upstream PR directly from it.
