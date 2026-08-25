@@ -1,5 +1,5 @@
 # RadekHLE ARM64 improvements
 
-This repository stages Android ARM64 (`arm64-v8a`) build improvements for upstream review.
+This branch prepares a focused ARM64 contribution for [RadekHLE](https://github.com/RadekParek/RadekHLE).
 
-The current branch is based on RadekHLE and keeps the Android NDK configuration explicit. The ARM64 Dynarmic wrapper already exists upstream; follow-up work should focus on its correctness and performance rather than duplicating it.
+It adds an architecture-gated A64 register context with a stable C layout and an ARM64 Android build target. The wrapper is intentionally kept separate from the existing A32/Dynarmic execution path until the upstream integration points are confirmed.
